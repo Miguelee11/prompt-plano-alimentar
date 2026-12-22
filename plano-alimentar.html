@@ -1,0 +1,488 @@
+<title>Meu Plano Alimentar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: coluna única de leitura, resumo do dia no topo, seções empilhadas; grades de 2 colunas no desktop */
+:root{
+  --bg:#F4F7F5; --surface:#FFFFFF; --surface-2:#EAF0EC; --line:#D5DFD9;
+  --fg:#15211C; --muted:#5B6B63;
+  --leaf:#2E7A57; --leaf-soft:#D6EBDF;
+  --pumpkin:#C76A12; --pumpkin-soft:#F7E3CC;
+  --berry:#B23A48;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Manrope", "Segoe UI", system-ui, sans-serif;
+  --f-num:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1613; --surface:#16201B; --surface-2:#1D2A24; --line:#2C3B34;
+  --fg:#E6EEE9; --muted:#97A89F;
+  --leaf:#5CBF8D; --leaf-soft:#1F3A2D;
+  --pumpkin:#F0A04B; --pumpkin-soft:#3A2A17;
+  --berry:#E7737F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1613; --surface:#16201B; --surface-2:#1D2A24; --line:#2C3B34;
+  --fg:#E6EEE9; --muted:#97A89F;
+  --leaf:#5CBF8D; --leaf-soft:#1F3A2D;
+  --pumpkin:#F0A04B; --pumpkin-soft:#3A2A17;
+  --berry:#E7737F; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+section{display:flex;flex-direction:column;gap:16px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.status{font-size:13px;color:var(--muted)}
+.status.warn{color:var(--berry)}
+
+/* header */
+header{display:flex;flex-direction:column;gap:8px}
+.goal-line{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:13px;background:var(--surface-2);color:var(--fg)}
+.chip b{font-family:var(--f-num);font-weight:600}
+
+/* resumo do dia */
+.today{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.balance{display:flex;flex-direction:column;gap:14px}
+.balance-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.balance-top .big{font-family:var(--f-display);font-size:44px;font-weight:700;letter-spacing:-.02em}
+.bar{height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden;display:flex}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.eq{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.eq div{display:flex;flex-direction:column;gap:2px}
+.eq .v{font-family:var(--f-num);font-size:20px;font-weight:600}
+.macros{display:flex;flex-direction:column;gap:10px}
+.macro{display:grid;grid-template-columns:90px 1fr 92px;align-items:center;gap:10px;font-size:13px}
+.macro .bar{height:8px}
+
+/* antropometria */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:10px;background:var(--surface-2)}
+.stat .v{font-family:var(--f-num);font-size:24px;font-weight:600}
+.stat .d{font-size:12px;color:var(--muted)}
+.tabs{display:inline-flex;background:var(--surface-2);border-radius:8px;padding:3px;gap:2px}
+.tabs button{border:0;background:transparent;color:var(--muted);font:600 13px var(--f-body);padding:6px 12px;border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font:11px var(--f-num)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:700;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+
+/* cardapio */
+.daynav{display:flex;align-items:center;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 13px var(--f-body);padding:8px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--leaf)}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:var(--surface)}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.meals{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.meal{display:flex;flex-direction:column;gap:10px;min-width:0}
+.meal-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.meal-head .t{font-family:var(--f-num);color:var(--muted);font-size:12px}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.items li{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.items .q{color:var(--muted);font-size:12px;grid-column:1}
+.items .k{font-family:var(--f-num);font-size:13px;grid-row:1 / span 2;grid-column:2;align-self:center}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:6px;background:var(--leaf-soft);color:var(--leaf);vertical-align:1px}
+.meal-foot{border-top:1px dashed var(--line);padding-top:8px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.subs{font-size:12px;color:var(--muted)}
+
+/* exercicio */
+.ex-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
+form{display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+input,select{font:500 14px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;box-sizing:border-box}
+.hint{font-size:12px;color:var(--muted)}
+.del{border:0;background:transparent;color:var(--muted);cursor:pointer;font:600 12px var(--f-body);padding:2px 6px;border-radius:4px}
+.del.armed{color:var(--surface);background:var(--berry)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px}
+.empty b{color:var(--fg)}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alert{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.alert .lv{font-size:11px;font-weight:700;letter-spacing:.06em;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.alert.critico{border-color:var(--berry)} .alert.critico .lv{background:var(--berry);color:var(--surface)}
+.alert.atencao .lv{background:var(--pumpkin-soft);color:var(--pumpkin)}
+.alert.risco .lv{background:var(--surface-2);color:var(--fg)}
+.alert.ok{color:var(--muted);font-size:14px;grid-template-columns:1fr}
+.supl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.supl article{display:flex;flex-direction:column;gap:6px;min-width:0}
+.supl .st{font-size:12px;color:var(--muted)}
+.foot{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+
+@media (max-width:760px){
+  .today,.ex-grid,.meals{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .balance-top .big{font-size:36px}
+}
+@media (prefers-reduced-motion:no-preference){.bar span{transition:width .4s ease}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Plano de emagrecimento</span>
+    <h1>Meu Plano Alimentar</h1>
+    <div class="goal-line" id="goalLine"></div>
+    <div class="status" id="status">Carregando seus dados…</div>
+  </header>
+
+  <!-- ALERTAS -->
+  <section aria-labelledby="h-alert">
+    <div class="sec-head"><div><span class="eyebrow">Estoque e metas</span><h2 id="h-alert">Alertas</h2></div></div>
+    <div class="alerts" id="alerts"></div>
+  </section>
+
+  <!-- RESUMO DO DIA -->
+  <section aria-labelledby="h-hoje">
+    <div class="sec-head">
+      <div><span class="eyebrow" id="todayLabel">Hoje</span><h2 id="h-hoje">Balanço calórico do dia</h2></div>
+    </div>
+    <div class="today">
+      <div class="panel balance">
+        <div class="balance-top"><span class="big num" id="remain">—</span><span class="muted" id="remainLbl">kcal restantes</span></div>
+        <div class="bar" id="kbar" aria-hidden="true"></div>
+        <div class="legend"><span><i style="background:var(--leaf)"></i>Planejado no cardápio</span><span><i style="background:var(--pumpkin)"></i>Bônus do exercício</span></div>
+        <div class="eq">
+          <div><span class="small muted">Meta diária</span><span class="v" id="eqMeta">—</span></div>
+          <div><span class="small muted">+ Exercício</span><span class="v" id="eqEx">—</span></div>
+          <div><span class="small muted">− Cardápio</span><span class="v" id="eqFood">—</span></div>
+        </div>
+      </div>
+      <div class="panel macros">
+        <h3>Macronutrientes do cardápio</h3>
+        <div id="macroRows"></div>
+        <p class="hint" id="macroHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANTROPOMETRIA -->
+  <section aria-labelledby="h-antro">
+    <div class="sec-head">
+      <div><span class="eyebrow">Antropometria</span><h2 id="h-antro">Evolução das medidas</h2></div>
+      <div class="tabs" role="group" aria-label="Medida no gráfico" id="metricTabs">
+        <button type="button" data-m="peso" aria-pressed="true">Peso</button>
+        <button type="button" data-m="cintura" aria-pressed="false">Cintura</button>
+        <button type="button" data-m="quadril" aria-pressed="false">Quadril</button>
+        <button type="button" data-m="gordura_pct" aria-pressed="false">% gordura</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="panel" id="chartBox"></div>
+    <div class="panel scroll" id="medTable"></div>
+  </section>
+
+  <!-- CARDAPIO -->
+  <section aria-labelledby="h-card">
+    <div class="sec-head">
+      <div><span class="eyebrow">Cardápio</span><h2 id="h-card">Refeições do dia</h2></div>
+      <div class="daynav">
+        <button class="btn" type="button" id="prevDay" aria-label="Dia anterior">‹</button>
+        <span class="num small" id="dayLabel">—</span>
+        <button class="btn" type="button" id="nextDay" aria-label="Próximo dia">›</button>
+        <button class="btn" type="button" id="todayBtn">Hoje</button>
+      </div>
+    </div>
+    <div id="meals"></div>
+  </section>
+
+  <!-- EXERCICIO -->
+  <section aria-labelledby="h-ex">
+    <div class="sec-head">
+      <div><span class="eyebrow">Atividade física</span><h2 id="h-ex">Gasto com exercício</h2></div>
+    </div>
+    <div class="ex-grid">
+      <form class="panel" id="exForm" novalidate>
+        <h3>Registrar exercício</h3>
+        <div class="row">
+          <label for="exDate">Data<input type="date" id="exDate" required></label>
+          <label for="exMin">Duração (min)<input type="number" id="exMin" min="1" max="600" inputmode="numeric" placeholder="45"></label>
+        </div>
+        <label for="exType">Atividade
+          <select id="exType"></select>
+        </label>
+        <label for="exKcal">Gasto (kcal)<input type="number" id="exKcal" min="1" max="5000" inputmode="numeric" placeholder="Estimado automaticamente"></label>
+        <p class="hint" id="exHint">Se o relógio ou app informar as calorias, digite o valor. Senão, eu estimo pelo tipo, duração e seu peso.</p>
+        <button class="btn primary" type="submit" id="exSave">Salvar exercício</button>
+        <p class="status" id="exMsg" role="status"></p>
+      </form>
+      <div class="panel scroll" id="exList"></div>
+    </div>
+  </section>
+
+  <!-- DESPENSA -->
+  <section aria-labelledby="h-desp">
+    <div class="sec-head">
+      <div><span class="eyebrow">O que tenho em casa</span><h2 id="h-desp">Despensa e informação nutricional</h2></div>
+      <span class="small muted">Valores por 100 g ou 100 ml</span>
+    </div>
+    <div class="panel scroll" id="pantry"></div>
+  </section>
+
+  <!-- SUPLEMENTACAO -->
+  <section aria-labelledby="h-supl">
+    <div class="sec-head">
+      <div><span class="eyebrow">Quando a comida não alcança a meta</span><h2 id="h-supl">Suplementação sugerida</h2></div>
+      <span class="small muted">Confirme com nutricionista ou médico antes de usar</span>
+    </div>
+    <div id="supl"></div>
+  </section>
+
+  <p class="foot">Este plano é uma orientação geral calculada pela fórmula de Mifflin-St Jeor com valores de referência da Tabela TACO e dos rótulos informados. Ele não substitui o acompanhamento de nutricionista ou médico, principalmente se houver alguma condição de saúde ou uso de medicação.</p>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const S = { perfil:null, medidas:[], cardapio:{}, exercicios:[], despensa:[], alertas:[], suplementos:[], metric:'peso', day:todayISO(), canWrite:true, db:null };
+  const METS = [
+    ['Caminhada leve',3.5],['Caminhada rápida',4.3],['Corrida leve',8],['Corrida moderada',9.8],
+    ['Bicicleta / spinning',7.5],['Musculação',5],['Natação',7],['Funcional / HIIT',8],
+    ['Dança',5.5],['Futebol',7],['Yoga / alongamento',2.5],['Pilates',3],['Outro',4]
+  ];
+
+  function todayISO(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+  function shiftDay(iso,n){ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+  function fmtDate(iso,opt){ return new Date(iso+'T12:00:00').toLocaleDateString('pt-BR',opt||{day:'2-digit',month:'short'}); }
+  function n(v,d=0){ return (v==null||isNaN(v))?'—':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+  function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function setStatus(t,warn){ const el=$('#status'); el.textContent=t; el.classList.toggle('warn',!!warn); }
+
+  // ---------- derivados
+  function sortedMed(){ return [...S.medidas].sort((a,b)=>a.data<b.data?-1:1); }
+  function latestWeight(){ const m=sortedMed().filter(x=>x.peso); return m.length?m[m.length-1].peso:null; }
+  function dayFood(iso){
+    const c=S.cardapio[iso]; const t={kcal:0,proteina:0,carbo:0,gordura:0};
+    if(!c||!Array.isArray(c.refeicoes)) return null;
+    c.refeicoes.forEach(r=>(r.itens||[]).forEach(i=>{ t.kcal+=+i.kcal||0; t.proteina+=+i.proteina||0; t.carbo+=+i.carbo||0; t.gordura+=+i.gordura||0; }));
+    return t;
+  }
+  function dayEx(iso){ return S.exercicios.filter(e=>e.data===iso).reduce((s,e)=>s+(+e.kcal||0),0); }
+
+  // ---------- render: cabeçalho
+  function renderHeader(){
+    const p=S.perfil, el=$('#goalLine');
+    if(!p){ el.innerHTML='<span class="chip">Perfil ainda não cadastrado — envie seus dados para o Claude</span>'; return; }
+    const w=latestWeight();
+    const parts=[];
+    if(p.meta_kcal) parts.push(`Meta <b>${n(p.meta_kcal)}</b> kcal/dia`);
+    if(p.peso_meta) parts.push(`Peso alvo <b>${n(p.peso_meta,1)}</b> kg`);
+    if(w && p.peso_meta) parts.push(`Faltam <b>${n(Math.max(0,w-p.peso_meta),1)}</b> kg`);
+    if(p.atividade) parts.push(`Atividade: ${esc(p.atividade)}`);
+    if(p.tmb) parts.push(`TMB <b>${n(p.tmb)}</b> kcal`);
+    el.innerHTML=parts.map(x=>`<span class="chip">${x}</span>`).join('');
+  }
+
+  // ---------- render: resumo do dia
+  function renderToday(){
+    const iso=todayISO(), p=S.perfil||{}, meta=+p.meta_kcal||0, food=dayFood(iso), ex=dayEx(iso);
+    $('#todayLabel').textContent='Hoje, '+fmtDate(iso,{weekday:'long',day:'numeric',month:'long'});
+    const eaten=food?food.kcal:0, budget=meta+ex, remain=budget-eaten;
+    $('#eqMeta').textContent=meta?n(meta):'—';
+    $('#eqEx').textContent=n(ex);
+    $('#eqFood').textContent=food?n(eaten):'—';
+    if(!meta){ $('#remain').textContent='—'; $('#remainLbl').textContent='Defina a meta enviando seu perfil ao Claude'; }
+    else { $('#remain').textContent=n(Math.abs(remain)); $('#remainLbl').textContent= remain>=0?'kcal de folga no dia':'kcal acima da meta'; }
+    const tot=Math.max(budget,eaten,1);
+    const foodW=Math.min(eaten,budget||eaten)/tot*100, exW=budget?ex/tot*100:0;
+    $('#kbar').innerHTML=`<span style="width:${foodW}%;background:var(--leaf)"></span>${ex?`<span style="width:${Math.max(0,Math.min(exW,100-foodW))}%;background:var(--pumpkin)"></span>`:''}`;
+    // macros
+    const tgt={proteina:+p.proteina_g||0,carbo:+p.carbo_g||0,gordura:+p.gordura_g||0};
+    const names={proteina:'Proteína',carbo:'Carboidrato',gordura:'Gordura'};
+    const cols={proteina:'var(--leaf)',carbo:'var(--pumpkin)',gordura:'var(--berry)'};
+    $('#macroRows').innerHTML=Object.keys(names).map(k=>{
+      const v=food?food[k]:0, t=tgt[k], pct=t?Math.min(100,v/t*100):0;
+      return `<div class="macro"><span>${names[k]}</span><div class="bar"><span style="width:${pct}%;background:${cols[k]}"></span></div><span class="num r" style="text-align:right">${n(v)}${t?` / ${n(t)}`:''} g</span></div>`;
+    }).join('');
+    $('#macroHint').textContent= food? 'Soma dos itens do cardápio de hoje comparada à meta de macros.' : 'Ainda não há cardápio para hoje. Peça ao Claude para montar o de hoje com o que você tem em casa.';
+  }
+
+  // ---------- render: antropometria
+  function renderStats(){
+    const m=sortedMed(), p=S.perfil||{}, el=$('#stats');
+    const w=m.filter(x=>x.peso), last=w[w.length-1], first=w[0];
+    const h=+p.altura_m;
+    const imc= last&&h? last.peso/(h*h):null;
+    const imcCls = imc==null?'':imc<18.5?'abaixo do peso':imc<25?'faixa normal':imc<30?'sobrepeso':imc<35?'obesidade grau I':imc<40?'obesidade grau II':'obesidade grau III';
+    const delta= last&&first&&last!==first? last.peso-first.peso:null;
+    const lastC=[...m].reverse().find(x=>x.cintura);
+    const rcq=(()=>{const x=[...m].reverse().find(x=>x.cintura&&x.quadril);return x?x.cintura/x.quadril:null;})();
+    el.innerHTML=[
+      ['Peso atual', last?n(last.peso,1)+' kg':'—', last?'em '+fmtDate(last.data):'sem registros'],
+      ['IMC', imc?n(imc,1):'—', imc?imcCls:(h?'falta o peso':'falta a altura no perfil')],
+      ['Variação total', delta!=null?(delta>0?'+':'')+n(delta,1)+' kg':'—', delta!=null?'desde '+fmtDate(first.data):'precisa de 2 pesagens'],
+      ['Cintura', lastC?n(lastC.cintura,1)+' cm':'—', rcq?'relação cintura/quadril '+n(rcq,2):'informe cintura e quadril']
+    ].map(([l,v,d])=>`<div class="stat"><span class="small muted">${l}</span><span class="v">${v}</span><span class="d">${d}</span></div>`).join('');
+  }
+
+  function renderChart(){
+    const key=S.metric, box=$('#chartBox');
+    const unit={peso:'kg',cintura:'cm',quadril:'cm',gordura_pct:'%'}[key];
+    const label={peso:'Peso',cintura:'Cintura',quadril:'Quadril',gordura_pct:'% de gordura'}[key];
+    const pts=sortedMed().filter(x=>x[key]!=null&&x[key]!=='').map(x=>({d:x.data,v:+x[key]}));
+    if(pts.length<1){ box.innerHTML=`<div class="empty"><b>Nenhum registro de ${label.toLowerCase()} ainda.</b>Mande ao Claude sua medida (pode ser foto da balança, áudio ou texto) e ela aparece aqui com a data.</div>`; return; }
+    const W=900,H=300,L=46,R=18,T=18,B=34;
+    const target = key==='peso' && S.perfil && S.perfil.peso_meta ? +S.perfil.peso_meta : null;
+    let vals=pts.map(p=>p.v); if(target) vals.push(target);
+    let lo=Math.min(...vals), hi=Math.max(...vals); const pad=Math.max((hi-lo)*0.15,1); lo-=pad; hi+=pad;
+    const step=niceStep((hi-lo)/4); lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step;
+    const t0=new Date(pts[0].d+'T12:00:00').getTime(), t1=new Date(pts[pts.length-1].d+'T12:00:00').getTime();
+    const span=Math.max(t1-t0,1);
+    const x=d=> pts.length===1? (L+(W-L-R)/2) : L+(new Date(d+'T12:00:00').getTime()-t0)/span*(W-L-R);
+    const y=v=> T+(hi-v)/(hi-lo)*(H-T-B);
+    let g='';
+    for(let v=lo; v<=hi+1e-9; v+=step){ g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${n(v,step<1?1:0)}</text>`; }
+    // x labels: até 6
+    const idx=[...new Set(Array.from({length:Math.min(6,pts.length)},(_,i)=>Math.round(i*(pts.length-1)/Math.max(1,Math.min(6,pts.length)-1))))];
+    idx.forEach(i=>{ g+=`<text x="${x(pts[i].d)}" y="${H-10}" text-anchor="middle">${fmtDate(pts[i].d)}</text>`; });
+    if(target!=null){ g+=`<line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--leaf)" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${W-R}" y="${y(target)-6}" text-anchor="end" style="fill:var(--leaf)">meta ${n(target,1)} kg</text>`; }
+    const line=pts.map((p,i)=>(i?'L':'M')+x(p.d).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
+    const area= pts.length>1? `<path d="${line} L${x(pts[pts.length-1].d)} ${H-B} L${x(pts[0].d)} ${H-B} Z" fill="var(--leaf-soft)" opacity=".7"/>`:'';
+    const dots=pts.map((p,i)=>`<circle cx="${x(p.d)}" cy="${y(p.v)}" r="${i===pts.length-1?5:3}" fill="${i===pts.length-1?'var(--leaf)':'var(--surface)'}" stroke="var(--leaf)" stroke-width="2"><title>${fmtDate(p.d,{day:'2-digit',month:'2-digit',year:'numeric'})}: ${n(p.v,1)} ${unit}</title></circle>`).join('');
+    const last=pts[pts.length-1];
+    const endLbl=`<text x="${Math.min(x(last.d),W-R-4)}" y="${y(last.v)-12}" text-anchor="end" style="fill:var(--fg);font-weight:600">${n(last.v,1)} ${unit}</text>`;
+    box.innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de ${label} ao longo do tempo">${g}${area}<path d="${line}" fill="none" stroke="var(--leaf)" stroke-width="2.5" stroke-linejoin="round"/>${dots}${endLbl}</svg>`;
+  }
+  function niceStep(r){ const p=Math.pow(10,Math.floor(Math.log10(r||1))); const f=r/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+
+  function renderMedTable(){
+    const m=sortedMed().reverse(), el=$('#medTable');
+    if(!m.length){ el.innerHTML='<div class="empty"><b>Sem medidas registradas.</b>Peso, cintura, quadril, % de gordura, braço e coxa entram aqui conforme você informa.</div>'; return; }
+    const h=+(S.perfil||{}).altura_m;
+    el.innerHTML=`<table><thead><tr><th>Data</th><th class="r">Peso (kg)</th><th class="r">IMC</th><th class="r">Cintura (cm)</th><th class="r">Quadril (cm)</th><th class="r">% gordura</th><th class="r">Braço (cm)</th><th class="r">Coxa (cm)</th></tr></thead><tbody>${
+      m.map(r=>`<tr><td class="num">${fmtDate(r.data,{day:'2-digit',month:'2-digit',year:'2-digit'})}</td><td class="r num">${n(r.peso,1)}</td><td class="r num">${r.peso&&h?n(r.peso/(h*h),1):'—'}</td><td class="r num">${n(r.cintura,1)}</td><td class="r num">${n(r.quadril,1)}</td><td class="r num">${n(r.gordura_pct,1)}</td><td class="r num">${n(r.braco,1)}</td><td class="r num">${n(r.coxa,1)}</td></tr>`).join('')
+    }</tbody></table>`;
+  }
+
+  // ---------- render: cardapio
+  function renderMeals(){
+    const iso=S.day, c=S.cardapio[iso], el=$('#meals');
+    $('#dayLabel').textContent=fmtDate(iso,{weekday:'short',day:'2-digit',month:'short'});
+    if(!c||!Array.isArray(c.refeicoes)||!c.refeicoes.length){
+      el.innerHTML=`<div class="empty"><b>Nenhum cardápio para ${fmtDate(iso,{day:'numeric',month:'long'})}.</b>Diga ao Claude “monte meu cardápio de ${iso===todayISO()?'hoje':'amanhã'}”. Ele usa primeiro os alimentos da sua despensa e respeita sua meta calórica.</div>`; return;
+    }
+    const t=dayFood(iso);
+    el.innerHTML=`<div class="meals">${c.refeicoes.map(r=>{
+      const k=(r.itens||[]).reduce((s,i)=>s+(+i.kcal||0),0);
+      return `<article class="panel meal"><div class="meal-head"><h3>${esc(r.nome)}</h3><span class="t">${esc(r.horario||'')}</span></div>
+        <ul class="items">${(r.itens||[]).map(i=>`<li><span>${esc(i.alimento)}${i.da_despensa?'<span class="tag">em casa</span>':''}</span><span class="q">${i.qtd_g?n(i.qtd_g)+' g':''}${i.medida?' · '+esc(i.medida):''}</span><span class="k">${n(i.kcal)} kcal</span></li>`).join('')}</ul>
+        ${r.substituicoes?`<p class="subs"><b>Troca:</b> ${esc(r.substituicoes)}</p>`:''}
+        <div class="meal-foot"><span>P ${n((r.itens||[]).reduce((s,i)=>s+(+i.proteina||0),0))} g · C ${n((r.itens||[]).reduce((s,i)=>s+(+i.carbo||0),0))} g · G ${n((r.itens||[]).reduce((s,i)=>s+(+i.gordura||0),0))} g</span><span class="num">${n(k)} kcal</span></div></article>`;
+    }).join('')}</div>
+    <p class="small muted" style="margin-top:12px">Total do dia: <span class="num">${n(t.kcal)}</span> kcal${c.observacoes?' · '+esc(c.observacoes):''}</p>`;
+  }
+
+  // ---------- render: exercicio
+  function renderExList(){
+    const el=$('#exList'), list=[...S.exercicios].sort((a,b)=>a.data<b.data?1:-1).slice(0,40);
+    if(!list.length){ el.innerHTML='<div class="empty"><b>Nenhum exercício registrado.</b>Use o formulário ou mande ao Claude o print do relógio ou do app de treino.</div>'; return; }
+    const week=S.exercicios.filter(e=>e.data>shiftDay(todayISO(),-7)).reduce((s,e)=>s+(+e.kcal||0),0);
+    el.innerHTML=`<p class="small muted" style="margin:0 0 8px">Últimos 7 dias: <span class="num">${n(week)}</span> kcal</p><table><thead><tr><th>Data</th><th>Atividade</th><th class="r">Min</th><th class="r">kcal</th><th></th></tr></thead><tbody>${
+      list.map(e=>`<tr><td class="num">${fmtDate(e.data,{day:'2-digit',month:'2-digit'})}</td><td>${esc(e.tipo)}</td><td class="r num">${n(e.duracao_min)}</td><td class="r num">${n(e.kcal)}</td><td class="r">${S.canWrite?`<button class="del" type="button" data-id="${esc(e._id)}">Excluir</button>`:''}</td></tr>`).join('')
+    }</tbody></table>`;
+  }
+
+  // ---------- render: despensa
+  function renderPantry(){
+    const el=$('#pantry'), list=[...S.despensa].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+    if(!list.length){ el.innerHTML='<div class="empty"><b>Despensa vazia.</b>Mande ao Claude fotos dos rótulos, uma lista falada ou escrita do que tem em casa. Os valores nutricionais saem do rótulo ou da Tabela TACO.</div>'; return; }
+    el.innerHTML=`<table><thead><tr><th>Produto</th><th>Fonte</th><th class="r">kcal</th><th class="r">Prot. (g)</th><th class="r">Carb. (g)</th><th class="r">Gord. (g)</th><th class="r">Fibra (g)</th><th class="r">Sódio (mg)</th><th>Em casa</th><th class="r">Dura até</th></tr></thead><tbody>${
+      list.map(p=>`<tr><td><b>${esc(p.nome)}</b>${p.marca?`<br><span class="small muted">${esc(p.marca)}</span>`:''}</td><td class="small">${esc(p.fonte||'')}</td><td class="r num">${n(p.kcal)}</td><td class="r num">${n(p.proteina,1)}</td><td class="r num">${n(p.carbo,1)}</td><td class="r num">${n(p.gordura,1)}</td><td class="r num">${n(p.fibra,1)}</td><td class="r num">${n(p.sodio_mg)}</td><td class="small">${esc(p.quantidade||'')}</td><td class="r num" style="color:${p.dura_dias!=null&&p.dura_dias<=2?'var(--berry)':p.dura_dias!=null&&p.dura_dias<4?'var(--pumpkin)':'inherit'}">${p.dura_dias!=null?n(p.dura_dias)+' dias':'—'}</td></tr>`).join('')
+    }</tbody></table>`;
+  }
+
+  function renderAlerts(){
+    const el=$('#alerts'), order={critico:0,atencao:1,risco:2}, lbl={critico:'CRÍTICO',atencao:'ATENÇÃO',risco:'META EM RISCO'};
+    const list=[...S.alertas].sort((a,b)=>(order[a.nivel]??3)-(order[b.nivel]??3));
+    if(!list.length){ el.innerHTML='<div class="alert ok">Nenhum alerta. A despensa cobre o cardápio planejado.</div>'; return; }
+    el.innerHTML=list.map(a=>`<div class="alert ${esc(a.nivel)}"><span class="lv">${lbl[a.nivel]||esc(a.nivel)}</span><span><b>${esc(a.produto||'')}</b>${a.produto?' · ':''}${esc(a.mensagem||'')}</span></div>`).join('');
+  }
+  function renderSupl(){
+    const el=$('#supl');
+    if(!S.suplementos.length){ el.innerHTML='<div class="empty"><b>Nenhuma sugestão no momento.</b>Quando a alimentação ficar abaixo da meta de algum nutriente por vários dias, a sugestão aparece aqui com o motivo.</div>'; return; }
+    el.innerHTML=`<div class="supl">${S.suplementos.map(x=>`<article class="panel"><h3>${esc(x.nome)}</h3><p class="small" style="margin:0">${esc(x.motivo||'')}</p>${x.dose_rotulo?`<span class="st">Dose do rótulo: ${esc(x.dose_rotulo)}</span>`:''}<span class="st">Situação: ${esc(x.status||'sugerido')}</span></article>`).join('')}</div>`;
+  }
+
+  function renderAll(){ renderAlerts(); renderSupl(); renderHeader(); renderToday(); renderStats(); renderChart(); renderMedTable(); renderMeals(); renderExList(); renderPantry(); }
+
+  // ---------- interações
+  $('#metricTabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.metric=b.dataset.m; document.querySelectorAll('#metricTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderChart(); });
+  $('#prevDay').onclick=()=>{ S.day=shiftDay(S.day,-1); renderMeals(); };
+  $('#nextDay').onclick=()=>{ S.day=shiftDay(S.day,1); renderMeals(); };
+  $('#todayBtn').onclick=()=>{ S.day=todayISO(); renderMeals(); };
+
+  const sel=$('#exType'); sel.innerHTML=METS.map(([t,m])=>`<option value="${t}" data-met="${m}">${t}</option>`).join('');
+  $('#exDate').value=todayISO();
+  function estimate(){
+    const min=+$('#exMin').value, met=+sel.selectedOptions[0].dataset.met, w=latestWeight();
+    if(!min){ $('#exKcal').placeholder='Estimado automaticamente'; return null; }
+    const peso=w||75, k=Math.round(met*3.5*peso/200*min);
+    $('#exKcal').placeholder=`≈ ${k} kcal (estimado)`;
+    $('#exHint').textContent= w? `Estimativa pelo equivalente metabólico (MET ${String(met).replace('.',',')}) e seu peso de ${n(w,1)} kg.` : 'Estimativa com peso de referência de 75 kg. Registre seu peso para melhorar a conta.';
+    return k;
+  }
+  $('#exMin').addEventListener('input',estimate); sel.addEventListener('change',estimate);
+
+  $('#exForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const msg=$('#exMsg'), min=+$('#exMin').value, data=$('#exDate').value;
+    const kcal=+$('#exKcal').value || estimate();
+    if(!data||!min){ msg.textContent='Informe a data e a duração.'; msg.classList.add('warn'); return; }
+    if(!S.db){ msg.textContent='Não foi possível salvar: a página está sem conexão com o banco de dados.'; msg.classList.add('warn'); return; }
+    $('#exSave').disabled=true; msg.classList.remove('warn'); msg.textContent='Salvando…';
+    try{
+      await S.db.collection('exercicios').add({data,tipo:sel.value,duracao_min:min,kcal,origem:'pagina',criado_em:new Date().toISOString()});
+      msg.textContent='Exercício salvo.'; $('#exMin').value=''; $('#exKcal').value=''; estimate();
+    }catch(err){
+      msg.classList.add('warn');
+      msg.textContent= err&&err.code==='invalid_argument' ? 'Você não tem permissão para gravar nesta página.' : 'Não foi possível salvar agora. Tente de novo em instantes.';
+    }finally{ $('#exSave').disabled=!S.canWrite; }
+  });
+
+  $('#exList').addEventListener('click',async e=>{
+    const b=e.target.closest('.del'); if(!b) return;
+    if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='Confirmar'; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('armed'); b.textContent='Excluir'; } },4000); return; }
+    b.disabled=true;
+    try{ await S.db.collection('exercicios').doc(b.dataset.id).delete(); }catch(_){ b.disabled=false; b.textContent='Erro'; }
+  });
+
+  renderAll();
+
+  // ---------- dados
+  (async function(){
+    if(!window.claude || !window.claude.use){ setStatus('Abra esta página no Claude para ver seus dados salvos.',true); return; }
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db){ setStatus('Os dados salvos não estão disponíveis nesta visualização. Entre na sua conta do Claude para vê-los.',true); $('#exSave').disabled=true; return; }
+    S.db=db;
+    if(user){ try{ const c=await user.can('data.write'); if(c===false){ S.canWrite=false; $('#exSave').disabled=true; $('#exMsg').textContent='Você pode ver, mas não registrar nesta página.'; } }catch(_){} }
+    let pending=7, timer=setTimeout(()=>setStatus('Ainda não consegui carregar seus dados. Eles aparecem assim que a conexão responder.',true),10000);
+    const done=()=>{ if(--pending===0){ clearTimeout(timer); setStatus('Atualizado agora · os dados chegam aqui conforme você conversa com o Claude'); } };
+    const seen={};
+    const once=k=>{ if(!seen[k]){ seen[k]=1; done(); } };
+    const onErr=k=>()=>{ once(k); setStatus('Parte dos dados não pôde ser carregada.',true); };
+    db.doc('perfil/atual').onSnapshot(s=>{ S.perfil=s.exists?s.data():null; if(!s.metadata.fromCache) once('p'); renderAll(); },onErr('p'));
+    db.collection('medidas').onSnapshot(q=>{ S.medidas=q.docs.map(d=>({...d.data(),data:d.data().data||d.id})); if(!q.metadata.fromCache) once('m'); renderAll(); },onErr('m'));
+    db.collection('cardapio').onSnapshot(q=>{ const o={}; q.docs.forEach(d=>{ o[d.data().data||d.id]=d.data(); }); S.cardapio=o; if(!q.metadata.fromCache) once('c'); renderToday(); renderMeals(); },onErr('c'));
+    db.collection('exercicios').onSnapshot(q=>{ S.exercicios=q.docs.map(d=>({...d.data(),_id:d.id})); if(!q.metadata.fromCache) once('e'); renderToday(); renderExList(); },onErr('e'));
+    db.collection('alertas').onSnapshot(q=>{ S.alertas=q.docs.map(d=>d.data()); if(!q.metadata.fromCache) once('a'); renderAlerts(); },onErr('a'));
+    db.collection('suplementos').onSnapshot(q=>{ S.suplementos=q.docs.map(d=>d.data()); if(!q.metadata.fromCache) once('s'); renderSupl(); },onErr('s'));
+    db.collection('despensa').onSnapshot(q=>{ S.despensa=q.docs.map(d=>({...d.data(),_id:d.id})); if(!q.metadata.fromCache) once('d'); renderPantry(); },onErr('d'));
+  })();
+})();
+</script>
